@@ -22,18 +22,19 @@
  *
  * ***** END LICENSE BLOCK ***** */
 
-function MultiSelect()
-{
+function MultiSelect() {
 	theDialogManager.make("autodl-multiselect", theUILang.autodlSelect,
-		'<div id="autodl-multiselect">' +
-			'<div id="autodl-multiselect-title" />' +
-			'<div id="autodl-multiselect-content">' +
-				'<select multiple="multiple" id="autodl-multiselect-select" />' +
-			'</div>' +
-			'<div class="aright buttons-list dialog-buttons">' +
-				'<input type="button" id="autodl-multiselect-ok-button" value="' + theUILang.ok + '" class="OK Button" />' +
-				'<input type="button" value="' + theUILang.Cancel + '" class="Cancel Button" />' +
-			'</div>' +
+		'<div class="autodl-main-layout">' +
+		'<div class="autodl-single-content" style="padding: 20px;">' +
+		'<div id="autodl-multiselect-title" style="margin-bottom: 10px; font-weight: bold;"></div>' +
+		'<div id="autodl-multiselect-content">' +
+		'<select multiple="multiple" id="autodl-multiselect-select" style="width: 100%; height: 200px;"></select>' +
+		'</div>' +
+		'</div>' +
+		'<div class="autodl-actions-footer">' +
+		'<input type="button" id="autodl-multiselect-ok-button" value="' + theUILang.ok + '" class="OK Button"></input>' +
+		'<input type="button" id="autodl-multiselect-cancel-button" value="' + theUILang.Cancel + '" class="Cancel Button"></input>' +
+		'</div>' +
 		'</div>', true
 	);
 
@@ -41,106 +42,90 @@ function MultiSelect()
 
 	this.selectElem = document.getElementById("autodl-multiselect-select");
 
-	theDialogManager.setHandler("autodl-multiselect", "beforeShow", function()
-	{
+	theDialogManager.setHandler("autodl-multiselect", "beforeShow", function () {
 		this_.onBeforeShow();
 	});
-	theDialogManager.setHandler("autodl-multiselect", "afterHide", function()
-	{
+	theDialogManager.setHandler("autodl-multiselect", "afterHide", function () {
 		this_.onAfterHide();
 	});
 
-	$("#autodl-multiselect-ok-button").click(function(e)
-	{
-		this_._onClickOk();
-	});
+	$("#autodl-multiselect-ok-button").on('click', function (e) { this_._onClickOk() });
+	$("#autodl-multiselect-cancel-button").on('click', function (e) { theDialogManager.hide("autodl-multiselect") });
 }
 
 MultiSelect.prototype.show =
-function(data)
-{
-	this.data = data;
+	function (data) {
+		this.data = data;
 
-	theDialogManager.show("autodl-multiselect");
-}
+		theDialogManager.show("autodl-multiselect");
+	}
 
 MultiSelect.prototype.onBeforeShow =
-function()
-{
-	$("#autodl-multiselect-header").text(this.data.title);
-	$("#autodl-multiselect-title").text(this.data.text);
-	this._initializeListbox();
-}
+	function () {
+		$("#autodl-multiselect-header").text(this.data.title);
+		$("#autodl-multiselect-title").text(this.data.text);
+		this._initializeListbox();
+	}
 
 MultiSelect.prototype.onAfterHide =
-function()
-{
-	this.data = null;
-}
+	function () {
+		this.data = null;
+	}
 
 MultiSelect.prototype._initializeListbox =
-function()
-{
-	var this_ = this;
-	$(this.selectElem).empty();
+	function () {
+		var this_ = this;
+		$(this.selectElem).empty();
 
-	this.data.listboxData.sort(function(a, b)
-	{
-		return stringCompare(a.displayName.toLowerCase(), b.displayName.toLowerCase());
-	});
+		this.data.listboxData.sort(function (a, b) {
+			return stringCompare(a.displayName.toLowerCase(), b.displayName.toLowerCase());
+		});
 
-	function isSelected(validNames)
-	{
-		for (var i = 0; i < validNames.length; i++)
-		{
-			if (validNames[i].length === 0)
-				continue;
-			if (checkFilterStrings(validNames[i], this_.data.selectedText))
-				return true;
+		function isSelected(validNames) {
+			for (var i = 0; i < validNames.length; i++) {
+				if (validNames[i].length === 0)
+					continue;
+				if (checkFilterStrings(validNames[i], this_.data.selectedText))
+					return true;
+			}
+			return false;
 		}
-		return false;
-	}
 
-	for (var i = 0; i < this.data.listboxData.length; i++)
-	{
-		var option = $('<option />').text(this.data.listboxData[i].displayName);
-		if (isSelected(this.data.listboxData[i].validNames))
-			option.attr("selected", "selected");
-		$(this.selectElem).append(option);
+		for (var i = 0; i < this.data.listboxData.length; i++) {
+			var option = $('<option></option>').text(this.data.listboxData[i].displayName);
+			if (isSelected(this.data.listboxData[i].validNames))
+				option.attr("selected", "selected");
+			$(this.selectElem).append(option);
+		}
 	}
-}
 
 MultiSelect.prototype.getSelectedString =
-function()
-{
-	var rv = "";
+	function () {
+		var rv = "";
 
-	var this_ = this;
-	$("option", this.selectElem).each(function(index, elem)
-	{
-		if (!this.selected)
-			return;
-		var validNames = this_.data.listboxData[index].validNames;
-		for (var i = 0; i < validNames.length; i++)
-		{
-			if (validNames[i].length === 0)
-				continue;
-			if (rv)
-				rv += ", ";
-			rv += validNames[i];
-			break;
-		}
-	});
+		var this_ = this;
+		$("option", this.selectElem).each(function (index, elem) {
+			if (!this.selected)
+				return;
+			var validNames = this_.data.listboxData[index].validNames;
+			for (var i = 0; i < validNames.length; i++) {
+				if (validNames[i].length === 0)
+					continue;
+				if (rv)
+					rv += ", ";
+				rv += validNames[i];
+				break;
+			}
+		});
 
-	return rv;
-}
+		return rv;
+	}
 
 MultiSelect.prototype._onClickOk =
-function()
-{
-	var data = this.data;	// Save it because onAfterHide() removes it
-	data.selectedText = this.getSelectedString();
-	theDialogManager.hide("autodl-multiselect");
+	function () {
+		var data = this.data;	// Save it because onAfterHide() removes it
+		data.selectedText = this.getSelectedString();
+		theDialogManager.hide("autodl-multiselect");
 
-	data.okClicked();
-}
+		data.okClicked();
+	}
